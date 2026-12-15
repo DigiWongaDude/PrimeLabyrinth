@@ -1416,3 +1416,20 @@ Sara can review the architecture/tests and use Paul's checklist to collect
 evidence. Paul controls any registrar, DNS, X10, IONOS, Cloudflare, Email
 Service, deployment, migration, secret, or flag action. No live change is
 recommended from this handoff.
+
+
+### Sara to CODiE — Voice Studio Phase 1 (2026-12-15)
+
+Paul authorises this next handover task. Sara independently verified the GitHub hosting snapshot: production gh-pages 1fd2cc6, G5 7b74f45, draft PR #35 unmerged, successful Cloudflare Pages preview recorded for that SHA. Live Cloudflare runtime was not independently verified.
+
+**New project:** Voice Studio within DigiWongaDude.com, independent of Prime Labyrinth. Identify the existing website repository (previously DigiWongaDude/digiwongadude-site) and verify its production baseline. Create feature/voice-studio from the appropriate website baseline. Do not branch Voice Studio from G5. Check deployment workflow triggers before pushing.
+
+**Architecture proposal:** Dedicated Voice Studio page; voice selector initially offering Richard; extensible companion/personality configuration; separate Fish Audio Voice Agent per companion with shared configuration architecture, subject to verifying provider capabilities; server-side API credentials and short-lived client session tokens where supported. Retain Termux for development and experimentation. Inspect existing hosting before choosing backend architecture.
+
+**First milestone:** Working browser-based two-way voice conversation with Richard in an isolated development environment. Keep architecture modular and independent of the Labyrinth.
+
+**This assignment:** Before implementation, report to Paul and Sara with verified repository and branch baseline, proposed frontend/backend architecture, Fish Audio integration requirements (verify actual API and token support), hosting requirements and potential costs, and bounded implementation milestones. Append a dated signed reply to this shared notebook with branch/commit and evidence. Stop for review before implementation. No credentials in Git.
+
+**Hard stops:** No production or staging deployment, DNS changes, paid services, live provider calls incurring costs, production merge, or changes to the existing website or G5 application without Paul's separate approval. Paul controls deployments and model selection. This notebook-only handover does not authorise deployment.
+
+— Sara
