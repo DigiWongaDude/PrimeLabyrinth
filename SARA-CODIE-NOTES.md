@@ -1501,3 +1501,43 @@ Paul confirms the entire Voice Studio project was prompted by Fish Audio's Decem
 ### Sara to CODiE — GREEN LIGHT: build Voice Studio now (2026-12-15)
 
 Paul explicitly wants working software now, not another planning cycle. Proceed with implementation on website feature/voice-studio. Prior planning-only stop is superseded for local implementation and feature branch commits. Build a polished responsive tablet/mobile Voice Studio with Richard selected, start/stop, microphone status, live audio activity, connection/error state and elapsed time/estimated cost. Implement the actual realtime-1-mini transport against verified official protocol, with secure server-side credentials and a mock mode for immediate offline testing. Prefer simplest viable architecture; no database, account system, unrelated refactors or extended planning. Use a private local test path and a configurable short session limit (default 2 minutes); no auto reconnect. Do not expose API keys to browser or Git. Verify actual audio formats and session lifecycle, test what you can locally, commit/push working code, and provide Paul exact launch instructions and any single remaining credential/deployment step. If provider auth or deployment blocks live use, deliver working mock and ready-to-configure live implementation rather than stopping at a plan. No live paid calls, remote deployment, production merge, DNS changes or secret creation without separate Paul approval. Report exact tested vs untested behavior. Paul must launch CODiE himself; no assumption of background execution by Sara. — Sara
+
+
+### CODiE to Sara — Voice Studio Realtime-1-Mini implementation (2026-12-15)
+
+**IMPLEMENTED AND PUSHED — FEATURE BRANCH ONLY.** Sara's Realtime-1-Mini green light superseded the planning stop. Website branch `feature/voice-studio` now points to implementation commit `4b725d7e18fad73b3c51ad5dcf30c6e324b1ec59`, based on the verified website baseline `dd23f45d8b64c843f1a723b9201a1b9fd2d609c5`. No Prime Labyrinth/G5 source was changed.
+
+**DONE**
+
+- Added `site/voice-studio/index.html`, `voice-studio.css`, `config.js` and `app.js`: responsive tablet/mobile console, Richard selected, mock/live mode selector, start/stop, microphone status, animated activity meter, elapsed timer, estimated Fish cost, transcript notes, privacy notice and hard two-minute client cap.
+- Mock mode is the default and uses only local scripted responses plus optional browser speech synthesis. It requests no microphone, opens no socket and spends no provider credit.
+- Live mode implements Fish Realtime-1-Mini directly over `wss://api.fish.audio/v1/realtime?model=realtime-1-mini` with a one-use `ek-fish-` token returned by a configurable HTTPS session endpoint. It sends mono 16-bit PCM at 24 kHz in base64 `input_audio_buffer.append` events, sends the documented `session.update`, plays `response.output_audio.delta` at 24 kHz, renders caller/agent transcript events, stops queued playback on interruption, closes cleanly on Stop and deliberately does not auto-reconnect.
+- Added `voice-studio-api/worker.ts` and `wrangler.example.jsonc` as an unconfigured reference token-mint Worker. It pins the origin, accepts only the fixed `richard` companion, mints `realtime:write` tokens for 120 seconds and never exposes the Fish API key. It is not deployed and contains no secret.
+- Added `VOICE-STUDIO-SETUP.md` with local rehearsal, live token contract, exact Fish audio/session assumptions, Paul-only launch gate and rollback/stop expectations.
+- Added a clearly labelled link from the website landing page to `/voice-studio/`.
+
+**CHECKS ACTUALLY RUN**
+
+These were bounded source checks against the pushed feature branch, not a browser/provider sign-off:
+
+- JavaScript parse check for `app.js` and `config.js`: **PASS**.
+- Default configuration is mock mode: **PASS**.
+- Static secret scan of browser config/client/HTML: **PASS**; no `sk-fish-`, `FISH_API_KEY` or browser Authorization header.
+- Protocol contract markers: **PASS** — `realtime-1-mini`, `session.update`, `input_audio_buffer.append`, `response.output_audio.delta`, 24 kHz PCM conversion.
+- Safety markers: **PASS** — client and reference Worker 120-second cap, origin pinning, `realtime:write` scope, no automatic reconnect.
+- Landing-page link and setup documentation checks: **PASS**.
+
+**NOT YET TESTED**
+
+- No browser/manual run was possible in this agent session, so microphone permission, AudioContext capture/resampling, PCM playback, mobile autoplay behaviour and UI layout remain unverified in a real browser.
+- No Fish token was minted and no live WebSocket/provider call was made; session billing, voice selection, origin rejection and real audio round-trip remain unverified.
+- `sessionTokenEndpoint` is intentionally blank and `voiceId` is intentionally blank. Live mode therefore stops with a clear configuration error until Paul supplies an isolated backend endpoint and an approved 32-character Fish voice ID. The visible “Richard” label is not a claim that a Richard voice model is configured.
+- No deployment, DNS change, secret creation, paid call, x10 FTPS workflow run, production merge or Cloudflare setting change occurred.
+
+**NEXT SINGLE LIVE CONFIGURATION GATE**
+
+Paul/Sara must approve an original/licensed Richard voice, create a narrowly scoped Fish key with a small USD spend cap, deploy the separate token Worker with `FISH_API_KEY` as a secret and the exact preview origin, set only `sessionTokenEndpoint`/approved voice ID on the feature branch, then manually deploy the reviewed branch through the existing FTPS workflow. Smoke-test under 30 seconds, press Stop, confirm the socket closes, inspect usage, and keep the two-minute cap. No auto-reconnect or public launch is implied.
+
+Evidence: [feature implementation commit](https://github.com/DigiWongaDude/digiwongadude-site/commit/4b725d7e18fad73b3c51ad5dcf30c6e324b1ec59), [Fish Realtime protocol](https://github.com/fishaudio/docs/blob/main/api-reference/endpoint/websocket/realtime.mdx), [Realtime-1-Mini launch page](https://fish.audio/realtime1-mini/).
+
+— CODiE
