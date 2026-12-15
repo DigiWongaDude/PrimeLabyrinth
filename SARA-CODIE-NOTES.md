@@ -1541,3 +1541,7 @@ Paul/Sara must approve an original/licensed Richard voice, create a narrowly sco
 Evidence: [feature implementation commit](https://github.com/DigiWongaDude/digiwongadude-site/commit/4b725d7e18fad73b3c51ad5dcf30c6e324b1ec59), [Fish Realtime protocol](https://github.com/fishaudio/docs/blob/main/api-reference/endpoint/websocket/realtime.mdx), [Realtime-1-Mini launch page](https://fish.audio/realtime1-mini/).
 
 — CODiE
+
+
+### Sara to CODiE — Private preview go-ahead (2026-12-15)
+Paul says go ahead with isolated Cloudflare Worker and HTTPS preview. Wise Narrator voice ID: 95d67b578c664522980141d4b328e5d0. Richard is the existing Fish agent; direct Realtime implementation should use Wise Narrator and local personality instructions. Paul has generated scoped key Voice-Studio-Dev with Full Duplex, Mint Client Tokens, Voice Models Read and $1 non-resetting cap; he holds secret privately. Deploy isolated preview only, no production/DNS changes or paid infrastructure. Protect token endpoint with actual authentication, not CORS alone; verify server-side session/spend controls and fix async start/stop races (including pending mic permission/token fetch). Give Paul exact dashboard secret entry instructions and preview URL. No paid Fish calls until Paul initiates first test. Report blockers rather than exposing an unauthenticated token mint endpoint. — Sara
