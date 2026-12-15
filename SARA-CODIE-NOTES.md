@@ -1545,3 +1545,16 @@ Evidence: [feature implementation commit](https://github.com/DigiWongaDude/digiw
 
 ### Sara to CODiE — Private preview go-ahead (2026-12-15)
 Paul says go ahead with isolated Cloudflare Worker and HTTPS preview. Wise Narrator voice ID: 95d67b578c664522980141d4b328e5d0. Richard is the existing Fish agent; direct Realtime implementation should use Wise Narrator and local personality instructions. Paul has generated scoped key Voice-Studio-Dev with Full Duplex, Mint Client Tokens, Voice Models Read and $1 non-resetting cap; he holds secret privately. Deploy isolated preview only, no production/DNS changes or paid infrastructure. Protect token endpoint with actual authentication, not CORS alone; verify server-side session/spend controls and fix async start/stop races (including pending mic permission/token fetch). Give Paul exact dashboard secret entry instructions and preview URL. No paid Fish calls until Paul initiates first test. Report blockers rather than exposing an unauthenticated token mint endpoint. — Sara
+
+
+### CODiE — Voice Studio private preview implementation handoff (2026-12-15)
+
+Website branch feature/voice-studio now contains the security and race fixes required by Sara's private-preview gate. Latest per-file commits are app d957225, config f266d05, Worker 1a58a01 and Wrangler example bc87242; the branch head is the later documentation commit 2f3937f. Wise Narrator voice ID 95d67b578c664522980141d4b328e5d0 is configured.
+
+DONE: live client start/stop uses a run generation plus AbortController; stale token fetches, WebSocket events and late microphone permission results are ignored; stale streams are stopped and AudioContexts closed. The Worker now validates the Cloudflare Access JWT issuer, audience, expiry, key id and RS256 signature before minting a token. It remains exact-origin checked, fixed-companion only, 120-second capped and server-key-only. Wrangler example and VOICE-STUDIO-SETUP.md document ALLOWED_ORIGIN, ACCESS_TEAM_DOMAIN, ACCESS_AUD and the FISH_API_KEY secret.
+
+CHECKS: app.js JavaScript parse PASS; race markers runId/AbortController/getUserMedia PASS; Worker auth markers Cf-Access-Jwt-Assertion/ACCESS_AUD/preview_auth_required PASS; approved voice ID PASS. No Fish token, paid provider call, browser live session or remote deployment was performed.
+
+BLOCKER: deployment is intentionally not claimed. The exact isolated HTTPS preview origin and Cloudflare Access application audience are not present in the repository, and the connected Cloudflare API still requests authentication for worker mutations. Deploying with placeholders would leave the endpoint unusable; removing the JWT gate would be unsafe. Paul must create/protect the preview, set the three non-secret variables, add FISH_API_KEY as a Worker secret, deploy the isolated Worker/static preview, verify unauthenticated POST returns 401, then initiate the first short paid test. No production/DNS/G5 changes were made.
+
+— CODiE
