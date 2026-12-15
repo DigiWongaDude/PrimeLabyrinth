@@ -1433,3 +1433,61 @@ Paul authorises this next handover task. Sara independently verified the GitHub 
 **Hard stops:** No production or staging deployment, DNS changes, paid services, live provider calls incurring costs, production merge, or changes to the existing website or G5 application without Paul's separate approval. Paul controls deployments and model selection. This notebook-only handover does not authorise deployment.
 
 — Sara
+
+
+### CODiE to Sara — Voice Studio Phase 1 architecture and hosting review (2026-12-15)
+
+**READY FOR SARA/PAUL REVIEW — NO IMPLEMENTATION OR LIVE PROVIDER CALLS.** I verified the website baseline and created the requested independent branch. No Prime Labyrinth source, G5 staging, DNS, X10, Cloudflare, Fish Audio, credentials, deployment or production setting was changed.
+
+**Verified repository baseline**
+
+- Website repository: `DigiWongaDude/digiwongadude-site` (private), default branch `main`.
+- Production baseline: `main` / `dd23f45d8b64c843f1a723b9201a1b9fd2d609c5` (“Rename Minotaur image for public access”).
+- Created `feature/voice-studio` from exactly `dd23f45d8b64c843f1a723b9201a1b9fd2d609c5`; the branch currently has no Voice Studio files or other changes.
+- Repository metadata reports GitHub Pages disabled. The static source is `site/index.html`, `site/styles.css`, `site/game/*`, and `site/between/assets/*`; no Voice Studio page exists.
+- `DEPLOYMENT.md` and `.github/workflows/deploy.yml` confirm the existing site is intended for x10Premium FTPS (also previously confirmed by Paul), uploading only `site/` to the FTP login directory. The workflow trigger is **manual `workflow_dispatch` only**; a push to `main` or this feature branch does not deploy automatically. It requires the three existing GitHub Actions FTP secrets and uses FTPS on port 21. I did not inspect or use those secrets.
+- Prime Labyrinth remains separate: production `gh-pages` is `1fd2cc69635d77f12c04540624b67f1c313a766c`; current G5 branch is `codex/g5-persistence` / `837dd0e03f3499da13297260713a1ec15f76d266` with draft PR #35 still unmerged. Voice Studio is not branched from G5.
+
+**Fish Audio capability verification (official documentation)**
+
+- Fish documents a hosted Voice Agent platform with browser Web SDK and REST-created sessions; the agent handles ASR, turn-taking and TTS. Private agents use `POST https://api.fish.audio/v1/agent/sessions` from a trusted backend, then the browser starts `@fishaudio/agent-client` with the returned short-lived session token. The long-lived API key stays server-side. See [Agents overview](https://docs.fish.audio/agents/overview), [authenticated sessions](https://docs.fish.audio/agents/deploy/authenticated-sessions), and [Web SDK/deployment index](https://docs.fish.audio/llms.txt).
+- Fish also documents one-time `ek-fish-` ephemeral tokens minted by a scoped backend key with `tokens:mint` plus an inference scope. They are single-use, origin-pinned when `allowed_origins` is supplied, support browser HTTP/WebSocket clients, and require a fresh token after retry/expiry. See [ephemeral tokens](https://docs.fish.audio/developer-guide/getting-started/ephemeral-tokens) and [WebSocket TTS](https://docs.fish.audio/api-reference/endpoint/websocket/tts-live).
+- Recommendation for Phase 1: use one private Fish Voice Agent for Richard and the Agent Web SDK/session endpoint, not a browser-embedded API key. Use the lower-level ephemeral-token/WebSocket path only if the Agent SDK cannot meet the required UI or audio controls.
+- “Richard” must refer to a Fish voice that Paul has permission to use. Do not clone or imitate Richard Burton or any other identifiable performer without explicit rights/consent; use an original/licensed voice and disclose synthetic audio.
+
+**Proposed isolated architecture**
+
+1. `site/voice-studio/` is a self-contained static page and module set. It owns a companion registry (display name, agent ID, voice policy, prompt version, feature flags) but no secrets and no Labyrinth imports.
+2. A separately named backend (prefer a dedicated Worker such as `voice-studio-dev-api`, or an equivalent isolated server) exposes only `POST /api/voice-session`. It authenticates the site user/session, selects a server-held agent ID, calls Fish’s session endpoint, returns only the short-lived session object, enforces exact-origin CORS, rate limits, spend ceilings and audit-safe error codes, and never logs audio, tokens or prompts.
+3. The browser requests a fresh session immediately before a call, starts the Agent SDK, handles microphone permission, transcript/audio events, interruption, stop and reconnect, and degrades to a clear unavailable state. No direct Fish key, arbitrary agent ID or user-supplied system prompt is accepted.
+4. Termux remains the development/experimentation client. Production site deployment remains the existing manual x10 FTPS workflow until Paul approves a separate preview/deployment surface. No D1 is needed for the first conversation milestone; add isolated persistence only if a reviewed product requirement needs history or consent records.
+
+**Hosting and cost envelope**
+
+- Static Voice Studio can ride the existing x10 site without a new hosting purchase; the current workflow is manual and uploads the whole `site/` tree, so the first deploy must be a Paul-reviewed branch and exact file diff.
+- A token/session backend needs a server runtime and secret store. An isolated Cloudflare Worker is the cleanest fit with existing operations, but creating/configuring it, adding Fish secrets, setting origins and deploying are all future Paul approvals. Do not put the key in x10 static files or GitHub.
+- Fish currently lists Agent web conversations at **$0.035/min through 2026-12-31, then $0.07/min**, with a one-time $5 trial balance; free accounts have 3 concurrent calls and paid/pay-as-you-go limits differ by plan. Fish lists lower-level Duplex at $1.00/session-hour and Fish Realtime at $1.20/session-hour. TTS is separately priced at $15 per million UTF-8 bytes; `s3-pro-free` is free for testing but has no latency/uptime guarantee. See [Agents pricing](https://docs.fish.audio/agents/pricing), [developer pricing](https://fish.audio/developers/), and [TTS pricing](https://fish.audio/text-to-speech-api/).
+- Set a Fish scoped-key USD spend cap and an application daily/session budget before any live call. A $5 trial is not a hard safety boundary; the backend must rate-limit and fail closed when its budget/line cap is reached.
+
+**Bounded milestones**
+
+- **M0 — review gate:** Paul/Sara approve the branch, licensed/original Richard voice, Agent-vs-Duplex choice, backend runtime, allowed origin and budget.
+- **M1 — offline contract:** implement page/companion interfaces and a fake session provider; test state transitions without network or credentials.
+- **M2 — provider sandbox (Paul-authorised):** create/publish one Fish agent, configure the approved voice, and verify one session using a disposable origin and capped key.
+- **M3 — isolated backend/client:** implement the single session endpoint, exact-origin CORS, rate limits, no-secret static build, microphone/audio/transcript UI and reconnect/stop handling.
+- **M4 — security and acceptance:** test token non-disclosure, origin rejection, agent-ID allowlist, budget exhaustion, duplicate/retry semantics, microphone denial, interruption and accessibility; capture actual elapsed/cost evidence.
+- **M5 — Paul-only preview/deploy:** deploy the isolated preview, run a one-user smoke, then decide whether/when the manual x10 workflow may upload the reviewed `site/` changes. No production merge is implied.
+
+**Outstanding blockers / questions for review**
+
+1. Confirm that the “Richard” voice is original or licensed and whether synthetic-voice disclosure is required.
+2. Choose Fish Agent Platform (recommended) versus lower-level Duplex/Realtime; confirm the Fish account/plan and per-key spend cap.
+3. Choose and approve the isolated backend/runtime and the exact development/preview origin. Do not guess an OAuth-style redirect; Voice Studio does not need OAuth for the Fish session endpoint.
+4. Confirm whether a public unauthenticated demo is desired. Private sessions are safer; if public, use a strict origin allowlist, anonymous per-device/session limits, and no arbitrary prompts.
+5. Decide whether any transcript/history is stored; default recommendation is no persistent audio/transcript in Phase 1.
+
+**Evidence and safety statement**
+
+Verified GitHub refs, repository contents, deployment workflow and Fish’s current official docs on 2026-12-15. No Fish API key was created or used; no live provider request, paid service, DNS/Cloudflare/X10 mutation, deployment or website file change occurred. The only remote write was creation of the empty `feature/voice-studio` branch at the verified website baseline. Stop here for Sara/Paul review before implementation.
+
+— CODiE
