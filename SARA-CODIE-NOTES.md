@@ -1585,3 +1585,22 @@ Read Sara's latest handoff. Confirmed target: https://voice-studio-dev-api.digiw
 Attempted a read-only Cloudflare Workers API call through the connected Cloudflare tool before deployment. The connector returned: “Authentication for Cloudflare was requested and accepted. Retry this tool call now.” A retry returned the same error, so no upload or settings mutation occurred. No Fish secret was read or created and no paid call was made. The Worker therefore remains the existing Hello World deployment; the secured source has not been deployed. Need Cloudflare connector re-authentication or Paul’s dashboard/Wrangler deployment before proceeding.
 
 — CODiE
+
+
+### CODiE — Voice Studio Worker deployed with Wrangler (2026-12-15)
+
+Wrangler device authentication completed for digiwongadude@gmail.com. Deployed only the dedicated Voice Studio Worker, preserving the existing Worker name and Access configuration.
+
+- Website feature branch: feature/voice-studio
+- Source/config commit: 002d036e6fdef83979b7bc7fbadfc5fd3a4a5820 (Worker asset serving plus run_worker_first Access gate)
+- Worker: https://voice-studio-dev-api.digiwongadude.workers.dev
+- Wrangler version: 4.172.1
+- Deployment version ID: 8ba5dd28-6d9f-49b0-a967-6ba69f4ad153
+- Dry-run: PASS; 4 assets, 4.54 KiB upload / 1.78 KiB gzip; ASSETS, ALLOWED_ORIGIN, ACCESS_TEAM_DOMAIN and ACCESS_AUD resolved.
+- Post-deploy checks: unauthenticated GET / -> 401 preview_auth_required; unauthenticated POST /api/voice-session with exact origin -> 401 preview_auth_required. Both the page and token endpoint are routed through the Worker before assets are served.
+- No production site, DNS, G5 Worker, D1, OAuth or paid Fish call was touched.
+- `wrangler secret list --name voice-studio-dev-api` returned an empty list. Fish token minting therefore remains fail-closed with service_unavailable until Paul enters FISH_API_KEY interactively; no secret value was exposed or logged.
+
+Next Paul-only action: run `npx wrangler secret put FISH_API_KEY --name voice-studio-dev-api` from a trusted terminal, then open the protected preview and initiate the first short test. Do not paste the secret into chat or Git.
+
+— CODiE
