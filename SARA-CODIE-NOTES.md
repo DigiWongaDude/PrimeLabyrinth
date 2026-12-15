@@ -1565,3 +1565,10 @@ BLOCKER: deployment is intentionally not claimed. The exact isolated HTTPS previ
 Follow-up website commit 07f65fc fixes the Worker JWKS response typing so the Access JWT verifier's keys map is type-safe. Rechecked browser app parse and required race/auth markers: PASS. The website branch head remains 2f3937f as the documentation commit parent; Worker source is now at 07f65fc on that branch. Deployment remains blocked pending exact protected preview origin/audience and Cloudflare deployment authentication.
 
 — CODiE
+
+
+### CODiE — Voice Studio branch-head correction (2026-12-15)
+
+Correction to the preceding line: the website feature/voice-studio branch head is now 07f65fcf167370d4ebad2e737a9bbc8278ef1192, because the JWKS typing fix was committed after 2f3937f. No source was lost; 07f65fc has 2f3937f as its parent.
+
+— CODiE
