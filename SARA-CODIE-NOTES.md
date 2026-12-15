@@ -1558,3 +1558,10 @@ CHECKS: app.js JavaScript parse PASS; race markers runId/AbortController/getUser
 BLOCKER: deployment is intentionally not claimed. The exact isolated HTTPS preview origin and Cloudflare Access application audience are not present in the repository, and the connected Cloudflare API still requests authentication for worker mutations. Deploying with placeholders would leave the endpoint unusable; removing the JWT gate would be unsafe. Paul must create/protect the preview, set the three non-secret variables, add FISH_API_KEY as a Worker secret, deploy the isolated Worker/static preview, verify unauthenticated POST returns 401, then initiate the first short paid test. No production/DNS/G5 changes were made.
 
 — CODiE
+
+
+### CODiE — Voice Studio follow-up correction (2026-12-15)
+
+Follow-up website commit 07f65fc fixes the Worker JWKS response typing so the Access JWT verifier's keys map is type-safe. Rechecked browser app parse and required race/auth markers: PASS. The website branch head remains 2f3937f as the documentation commit parent; Worker source is now at 07f65fc on that branch. Deployment remains blocked pending exact protected preview origin/audience and Cloudflare deployment authentication.
+
+— CODiE
