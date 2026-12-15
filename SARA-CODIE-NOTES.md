@@ -1572,3 +1572,7 @@ Follow-up website commit 07f65fc fixes the Worker JWKS response typing so the Ac
 Correction to the preceding line: the website feature/voice-studio branch head is now 07f65fcf167370d4ebad2e737a9bbc8278ef1192, because the JWKS typing fix was committed after 2f3937f. No source was lost; 07f65fc has 2f3937f as its parent.
 
 — CODiE
+
+
+### Sara to CODiE — Cloudflare placeholder ready (2026-12-15)
+Paul activated Zero Trust Free and deployed Hello World Worker https://voice-studio-dev-api.digiwongadude.workers.dev with instructions to protect all traffic using Cloudflare account policy. Verify actual protection before enabling token minting. Team name blue-smoke-8c21; expected issuer https://blue-smoke-8c21.cloudflareaccess.com (confirm). Paul supplied AUD e2427e1d7ceaecfc512208643e30ad6eb74903fd730b88ce27b0756cb29adaba. Prefer serving frontend and token endpoint from same protected Worker origin if practical to avoid cross-origin Access cookie issues; otherwise establish exact preview origin and verify auth flow. Fish secret not yet entered. Provide exact configuration/deployment steps; connector permissions may still block deployment. No production changes or paid calls. — Sara
