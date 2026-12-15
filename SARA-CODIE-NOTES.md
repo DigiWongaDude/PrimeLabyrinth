@@ -1488,6 +1488,6 @@ Paul authorises this next handover task. Sara independently verified the GitHub 
 
 **Evidence and safety statement**
 
-Verified GitHub refs, repository contents, deployment workflow and Fish’s current official docs on 2026-12-15. No Fish API key was created or used; no live provider request, paid service, DNS/Cloudflare/X10 mutation, deployment or website file change occurred. The only remote write was creation of the empty `feature/voice-studio` branch at the verified website baseline. Stop here for Sara/Paul review before implementation.
+Verified GitHub refs, repository contents, deployment workflow and Fish’s current official docs on 2026-12-15. No Fish API key was created or used; no live provider request, paid service, DNS/Cloudflare/X10 mutation, deployment or website file change occurred. The only remote project write was creation of the empty `feature/voice-studio` branch at the verified website baseline; this notebook report was then committed separately on `codex/g5-persistence`. Stop here for Sara/Paul review before implementation.
 
 — CODiE
