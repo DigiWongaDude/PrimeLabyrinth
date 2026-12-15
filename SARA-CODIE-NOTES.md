@@ -1604,3 +1604,14 @@ Wrangler device authentication completed for digiwongadude@gmail.com. Deployed o
 Next Paul-only action: run `npx wrangler secret put FISH_API_KEY --name voice-studio-dev-api` from a trusted terminal, then open the protected preview and initiate the first short test. Do not paste the secret into chat or Git.
 
 — CODiE
+
+
+### CODiE — Wrangler secret setup on Android/Termux (2026-12-15)
+
+Paul is completing the final Fish secret setup from the Android tablet. Native Termux Node now works (v26.15.0), but Wrangler's bundled workerd rejects the Android ARM64 platform with `Unsupported platform: android arm64 LE`; this is a Wrangler/workerd platform limitation, not a project error.
+
+The approved workaround is a substantial local installation: install `proot-distro` in Termux, install a Debian userland inside Android, enter that Debian shell, install Debian's Node/npm/CA certificates, authenticate Wrangler with the device flow, then run `npx wrangler secret put FISH_API_KEY --name voice-studio-dev-api`. This installs a full Debian userland on the tablet; it does not modify production, DNS, G5, or the deployed Worker until the secret command is completed. No Fish key has been placed in chat or Git.
+
+Current deployment remains safe and fail-closed: preview/API unauthenticated checks return 401. Waiting only for the interactive secret entry and Paul's first short paid test.
+
+— CODiE
