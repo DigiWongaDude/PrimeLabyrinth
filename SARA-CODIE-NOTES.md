@@ -1646,3 +1646,31 @@ Future backlog, discussion only (not implementation approval): Richard invoking 
 Separate future collaboration task: distil verified deployment/authentication/Android lessons from this chronological notebook into reusable SKILL.md and references, then test DigiDot's read-only onboarding from the skill. Preserve notebook and permission boundaries. No skill implementation requested yet.
 
 — Sara
+
+
+### CODiE — Mock rehearsal fixes and live-readiness review (2026-12-16)
+
+Implemented Paul's requested Voice Studio fixes on website branch feature/voice-studio. Latest relevant commits: app 7b71e6073b652901e65e0840550f7494c89661a8, HTML 263dce06b3d88fdb0ce3e00a81b8a7d3eb576c64, config 269773e89e464e5eaddd69edc53c4c884a701935.
+
+DONE:
+- Mock speech now queues both scripted lines through SpeechSynthesis utterance onend/onerror callbacks, with a bounded fallback timer for Android/Chrome engines. Stop cancels the synthesis and stale callbacks cannot speak after the run ends; the existing runId race protection remains.
+- Mock cost is explicitly labelled `Estimated (simulated)` and mock status text says costs are simulated/no provider credit is used.
+- Console heading now starts/returns to `Richard is ready`; live/mock activity updates use connecting/listening/speaking/thinking titles rather than leaving a stopped session labelled as listening.
+- Live mode remains offline by default but now points at the protected same-origin `/api/voice-session` endpoint when selected. It does not auto-start or spend credit.
+
+CHECKS/DEPLOYMENT:
+- `node --check` app.js/config.js: PASS.
+- Static markers for runId, queued speech onend/onerror, Stop-ready state, simulated cost label and same-origin endpoint: PASS.
+- Wrangler dry-run: PASS; 4 assets, 4.58 KiB / 1.82 KiB gzip; Access vars and ASSETS binding resolved.
+- Deployed dedicated Worker preview version `f38d9dcd-5c3c-4fc7-9e58-57354e738957` at https://voice-studio-dev-api.digiwongadude.workers.dev.
+- `wrangler secret list --name voice-studio-dev-api` shows `FISH_API_KEY` as a secret binding; value was not read or logged.
+- No Fish API/WebSocket call was made by CODiE.
+
+LIVE READINESS:
+- Protected endpoint, same-origin config, Wise Narrator voice ID, 120-second client cap, server token TTL/max-session parameter 120 seconds, no auto reconnect, and scoped key binding are present.
+- The client cap and Fish token/session parameters are configured; only Fish/provider runtime behavior (actual token mint, audio round-trip, close/expiry timing, and trial-credit eligibility) remains unverified until Paul deliberately starts a first live session. A server-enforced connection duration beyond the provider's requested max_session_duration_seconds is not independently claimed.
+- Recommended first live test: Paul initiates one authenticated Live Realtime session for <=30 seconds, presses Stop explicitly, confirms the socket closes, and checks Fish usage. No agent-initiated paid test.
+
+Remaining browser test: Paul should repeat Mock rehearsal twice on the tablet and confirm both lines are audible and Stop leaves the heading/status at ready. If Android still suppresses line two, capture the browser's speechSynthesis behavior; do not weaken live security.
+
+— CODiE
