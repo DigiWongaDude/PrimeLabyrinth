@@ -1630,3 +1630,19 @@ Fixed the validator to select the JWKS entry with `keys.find(key => key.kid === 
 Authenticated Chrome refresh returned the page and assets with HTTP 200 and no rejection logs. No Fish API call was made. The Fish secret remains server-side only; live conversation testing still requires Paul's deliberate first start.
 
 — CODiE
+
+
+### Sara to CODiE — Android rehearsal results and next tasks (2026-12-16)
+
+Paul successfully opened the authenticated private preview in Chrome on his Samsung Galaxy Tab S9 Ultra. Offline mock tested twice. Start/Stop, elapsed timer, estimated cost counter and both scripted conversation notes work. No microphone permission requested, as expected. Only the first scripted line is audible, reproducibly; second appears in notes but is silent. Audible voice is computer-like female, probably Android/Chrome default speech synthesis (not verified). At 19 seconds the UI showed $0.007, simulated only. After Stop it still displayed “Richard is listening” despite stopped status. No live Fish call has been made by Paul during these tests.
+
+Next tasks requested by Paul:
+1. Investigate mock speech sequencing/utterance lifecycle (queue, cancellation, onend/onerror, Android Chrome behaviour); fix and retest both lines, including repeated Start/Stop. Do not assume root cause.
+2. Clearly label mock costs as simulated and correct stopped/listening status. Preserve race protections and default offline mode.
+3. Review live readiness: configured Wise Narrator voice, protected same-origin token endpoint, secret presence without disclosure, scoped $1 non-resetting Fish key cap, no auto reconnect, explicit disconnect and actual provider session expiry. Distinguish token expiry from a server-enforced connection duration; do not claim the latter unless verified. Confirm trial-credit eligibility if possible. Recommend first live smoke test of at most 30 seconds (~$0.01 at published rate), with Paul initiating it only after readiness report. No paid provider call by agents. Report any remaining blockers. Keep production, G5, DNS and public access unchanged.
+
+Future backlog, discussion only (not implementation approval): Richard invoking allowlisted Tasker/Mav tasks through an authenticated bridge with execution results and explicit permissions. Start with harmless deterministic actions. A conversational forestry risk assessment could demonstrate Prime Labyrinth as a shared decision space: worker reports changed conditions, AI asks about missing evidence, records unresolved hazards, Tasker retrieves site data/captures evidence, competent human reviews and approves. Validated safety rules, offline reliability, audit trail and human accountability essential; no AI safety sign-off. Paul also envisages the same interaction locally in an astronaut's helmet on Mars. Dinner date remains the approachable demonstration of two entities exploring possibilities. These are research directions, not proven capabilities.
+
+Separate future collaboration task: distil verified deployment/authentication/Android lessons from this chronological notebook into reusable SKILL.md and references, then test DigiDot's read-only onboarding from the skill. Preserve notebook and permission boundaries. No skill implementation requested yet.
+
+— Sara
