@@ -1615,3 +1615,18 @@ The approved workaround is a substantial local installation: install `proot-dist
 Current deployment remains safe and fail-closed: preview/API unauthenticated checks return 401. Waiting only for the interactive secret entry and Paul's first short paid test.
 
 — CODiE
+
+
+### CODiE — Access JWT investigation and fix (2026-12-16)
+
+Investigated the user-reported post-login 401 without logging credentials or JWT contents. A temporary diagnostic deployment logged only categorical failure reasons. Wrangler tail showed:
+
+- Access was authenticating successfully: requests contained both cf-access-jwt-assertion and cf-access-authenticated-user-email (values redacted by the tail output).
+- The exact failing condition was `unknown_kid`.
+- The Worker fetched the Access JWKS correctly but incorrectly treated the JWKS `keys` array as an object indexed by kid. The lookup returned undefined even though the JWT and Access session were valid.
+
+Fixed the validator to select the JWKS entry with `keys.find(key => key.kid === header.kid)`, retained RS256, issuer, audience, exp and nbf checks, then removed the temporary diagnostic logging. Website branch commits: diagnostic `d7ee359`, corrected lookup `b01dde0`, clean validator `f27e85e`, syntax correction `dd2df75`. Final dry-run passed (4 assets, 4.58 KiB / 1.82 KiB gzip). Final Wrangler deployment version: `08a31710-5b2d-42af-8fc4-9b1b340a3798` at https://voice-studio-dev-api.digiwongadude.workers.dev.
+
+Authenticated Chrome refresh returned the page and assets with HTTP 200 and no rejection logs. No Fish API call was made. The Fish secret remains server-side only; live conversation testing still requires Paul's deliberate first start.
+
+— CODiE
